@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "4dfe4668-74cf-4979-b287-5dd7880d7c69",
   "title": "Untitled",
   "notes": "",
@@ -8,6 +8,18 @@
   "rows": 4,
   "instruments": [],
   "widgets": [],
+  "tabs": [
+    {
+      "id": "tab_zno0wa7t",
+      "name": "Tab 1",
+      "widgets": [],
+      "widgetsPerRow": 4,
+      "rows": 4,
+      "revolved": false,
+      "widgetFiles": []
+    }
+  ],
+  "activeTabId": "tab_zno0wa7t",
   "links": [],
   "updatedAt": "2026-11-19T01:27:40.451Z",
   "widgetFiles": [],

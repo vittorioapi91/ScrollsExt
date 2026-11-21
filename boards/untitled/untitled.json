@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "b13c7919-0a47-4d04-af35-4e8ca04aa791",
   "title": "Untitled",
   "notes": "",
@@ -8,6 +8,18 @@
   "rows": 3,
   "instruments": [],
   "widgets": [],
+  "tabs": [
+    {
+      "id": "tab_tclyvpan",
+      "name": "Tab 1",
+      "widgets": [],
+      "widgetsPerRow": 4,
+      "rows": 3,
+      "revolved": false,
+      "widgetFiles": []
+    }
+  ],
+  "activeTabId": "tab_tclyvpan",
   "links": [],
   "updatedAt": "2026-11-21T15:30:41.952Z",
   "widgetFiles": [],

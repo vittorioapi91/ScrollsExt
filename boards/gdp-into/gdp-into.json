@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "43a4bbdd-878b-4421-b38b-428b8a2043d5",
   "title": "GDP into",
   "notes": "",
@@ -8,6 +8,20 @@
   "rows": 3,
   "instruments": [],
   "widgets": [],
+  "tabs": [
+    {
+      "id": "tab_220y87o5",
+      "name": "Tab 1",
+      "widgets": [],
+      "widgetsPerRow": 4,
+      "rows": 3,
+      "revolved": false,
+      "widgetFiles": [
+        "gdp-into.json"
+      ]
+    }
+  ],
+  "activeTabId": "tab_220y87o5",
   "links": [],
   "updatedAt": "2026-11-20T04:07:15.492Z",
   "widgetFiles": [

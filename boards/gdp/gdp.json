@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 3,
+  "id": "94e7168c-3494-44c4-bc59-b18508af4a59",
+  "title": "gdp",
+  "notes": "",
+  "revolved": false,
+  "widgetsPerRow": 4,
+  "rows": 4,
+  "instruments": [],
+  "widgets": [],
+  "tabs": [
+    {
+      "id": "tab_kayrpo5i",
+      "name": "Tab 1",
+      "widgets": [],
+      "widgetsPerRow": 4,
+      "rows": 4,
+      "revolved": false,
+      "widgetFiles": [
+        "gross-domestic-product.json",
+        "gross-domestic-product-2.json",
+        "gross-domestic-product-2-693af9.json"
+      ]
+    }
+  ],
+  "activeTabId": "tab_kayrpo5i",
+  "links": [],
+  "updatedAt": "2026-11-21T23:47:24.646Z",
+  "widgetFiles": [
+    "gross-domestic-product.json",
+    "gross-domestic-product-2.json",
+    "gross-domestic-product-2-693af9.json"
+  ],
+  "library": {
+    "id": "f6b1b795-7607-4158-842c-48b32d04782e",
+    "name": "GDP",
+    "handle": "gdp",
+    "description": "It's a debug board.",
+    "iconId": "ghost-dizzy-sky",
+    "createdAt": "2026-11-21T23:47:25.399Z",
+    "updatedAt": "2026-11-21T23:47:25.399Z"
+  }
+}

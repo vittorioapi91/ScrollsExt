@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "376e0d29-5efa-424d-bfb0-6746c3dd2c9f",
   "title": "GDP",
   "notes": "",
@@ -8,6 +8,20 @@
   "rows": 3,
   "instruments": [],
   "widgets": [],
+  "tabs": [
+    {
+      "id": "tab_z3pf7bog",
+      "name": "Tab 1",
+      "widgets": [],
+      "widgetsPerRow": 4,
+      "rows": 3,
+      "revolved": false,
+      "widgetFiles": [
+        "gdp.json"
+      ]
+    }
+  ],
+  "activeTabId": "tab_z3pf7bog",
   "links": [],
   "updatedAt": "2026-11-21T13:41:53.774Z",
   "widgetFiles": [
