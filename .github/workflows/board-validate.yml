@@ -1,0 +1,234 @@
+# Reusable board-validate workflow for user board repos (+ owner ScrollsExt).
+# Copy to ``.github/workflows/board-validate.yml`` in the board home repo.
+#
+# - workflow_dispatch: dispatched by Scrolls Workspace Link when last GitHub
+#   editor of a board path is not the Scrolls App. Evidence keys must match
+#   ``BOARD_VALIDATE_SPEC_VERSION`` in ``@scrolls/shared/workspace/board-validate-spec``.
+# - pull_request: validates all board folders under boards/.
+# - push (main): validates all board folders and regenerates boards/index.json.
+
+name: board-validate
+
+on:
+  workflow_dispatch:
+    inputs:
+      board_name:
+        description: Board folder slug under boards/
+        required: true
+        type: string
+      spec_version:
+        description: Scrolls board-validate spec version
+        required: true
+        default: "1"
+        type: string
+      run_id:
+        description: Scrolls validation run id
+        required: false
+        type: string
+  pull_request:
+    paths:
+      - "boards/**"
+      - "!boards/index.json"
+  push:
+    branches:
+      - main
+    paths:
+      - "boards/**"
+      - "!boards/index.json"
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve board targets
+        id: paths
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            NAME="${{ inputs.board_name }}"
+            DIR="boards/${NAME}"
+            FILE="${DIR}/${NAME}.json"
+            echo "board_dir=${DIR}" >> "$GITHUB_OUTPUT"
+            echo "board_file=${FILE}" >> "$GITHUB_OUTPUT"
+            test -f "$FILE"
+          else
+            echo "board_dir=boards" >> "$GITHUB_OUTPUT"
+            echo "board_file=" >> "$GITHUB_OUTPUT"
+            test -d "boards"
+          fi
+
+      - name: Validate boards (layout, JSON, assemble)
+        id: validate
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, sys
+
+          event = os.environ["EVENT_NAME"]
+          if event == "workflow_dispatch":
+              board_files = [pathlib.Path(os.environ["BOARD_FILE"])]
+          else:
+              boards_root = pathlib.Path("boards")
+              board_files = []
+              for entry in sorted(boards_root.iterdir()):
+                  if not entry.is_dir():
+                      continue
+                  handle = entry.name
+                  candidate = entry / f"{handle}.json"
+                  if not candidate.is_file():
+                      print(f"[layout] {handle}: missing {candidate}", file=sys.stderr)
+                      sys.exit(1)
+                  board_files.append(candidate)
+
+          for board_file in board_files:
+              widgets_dir = board_file.parent / "widgets"
+              board = json.load(board_file.open())
+              if not isinstance(board, dict):
+                  print(f"[board_json] {board_file}: must be a JSON object", file=sys.stderr)
+                  sys.exit(1)
+              if board.get("widgets"):
+                  print(f"[layout] {board_file}: Board JSON must keep widgets: [] — put widgets under widgets/", file=sys.stderr)
+                  sys.exit(1)
+              by_name = {}
+              if widgets_dir.is_dir():
+                  for path in sorted(widgets_dir.glob("*.json")):
+                      by_name[path.name] = json.load(path.open())
+              widget_files = board.get("widgetFiles") or []
+              order = widget_files or sorted(by_name)
+              loaded = []
+              for name in order:
+                  base = pathlib.Path(str(name)).name
+                  if base not in by_name:
+                      print(f"[assemble] {board_file}: missing widget {base}", file=sys.stderr)
+                      sys.exit(1)
+                  loaded.append(by_name[base])
+              board["widgets"] = loaded
+              if "schemaVersion" not in board:
+                  print(f"[assemble] {board_file}: schemaVersion required", file=sys.stderr)
+                  sys.exit(1)
+
+          print("folder_layout_ok")
+          print("board_json_ok")
+          print("widgets_json_ok")
+          print("assemble_ok")
+          print(f"Validated {len(board_files)} board(s).")
+          PY
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BOARD_FILE: ${{ steps.paths.outputs.board_file }}
+
+      - name: Write attestation
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python3 - <<'PY'
+          import json, os
+          payload = {
+            "specVersion": os.environ.get("SPEC_VERSION") or "1",
+            "conclusion": "success",
+            "evidence": {
+              "folder_layout_ok": True,
+              "board_json_ok": True,
+              "widgets_json_ok": True,
+              "assemble_ok": True,
+            },
+            "boardPath": os.environ.get("BOARD_DIR") or "",
+            "commitSha": os.environ.get("GITHUB_SHA") or "",
+            "runId": os.environ.get("SCROLLS_RUN_ID") or "",
+          }
+          open("board-validate-attestation.json", "w").write(json.dumps(payload, indent=2) + "\n")
+          PY
+        env:
+          SPEC_VERSION: ${{ inputs.spec_version }}
+          BOARD_DIR: ${{ steps.paths.outputs.board_dir }}
+          SCROLLS_RUN_ID: ${{ inputs.run_id }}
+
+      - name: Upload attestation artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: board-validate-attestation
+          path: board-validate-attestation.json
+          if-no-files-found: error
+
+      - name: Regenerate boards/index.json
+        if: github.event_name == 'push'
+        run: |
+          python3 - <<'PY'
+          import datetime, json, pathlib
+
+          boards_root = pathlib.Path("boards")
+          index_path = boards_root / "index.json"
+          boards = []
+
+          for entry in sorted(boards_root.iterdir()):
+              if not entry.is_dir():
+                  continue
+              handle = entry.name
+              board_rel = f"boards/{handle}/{handle}.json"
+              board = json.load((entry / f"{handle}.json").open())
+              library = board.get("library") if isinstance(board.get("library"), dict) else {}
+              name = (
+                  (library.get("name") or "").strip()
+                  or (board.get("title") or "").strip()
+                  or handle
+              )
+              item = {
+                  "handle": handle,
+                  "name": name,
+                  "boardFile": board_rel,
+              }
+              for key in ("iconId", "description", "updatedAt"):
+                  val = library.get(key)
+                  if isinstance(val, str) and val.strip():
+                      item[key] = val.strip()
+              boards.append(item)
+
+          boards.sort(key=lambda b: b["name"].lower())
+
+          existing = None
+          if index_path.is_file():
+              try:
+                  existing = json.load(index_path.open())
+              except Exception:
+                  existing = None
+
+          same_boards = (
+              isinstance(existing, dict)
+              and existing.get("version") == 1
+              and existing.get("boards") == boards
+          )
+
+          updated_at = (
+              existing["updatedAt"]
+              if same_boards and isinstance(existing.get("updatedAt"), str)
+              else datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
+          )
+
+          if not same_boards:
+              payload = {
+                  "version": 1,
+                  "updatedAt": updated_at,
+                  "boards": boards,
+              }
+              index_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+              print(f"Updated boards/index.json ({len(boards)} board(s)).")
+          else:
+              print("boards/index.json is already up to date.")
+          PY
+
+      - name: Commit boards/index.json if changed
+        if: github.event_name == 'push'
+        run: |
+          if git diff --quiet -- boards/index.json && [ -z "$(git ls-files --others --exclude-standard -- boards/index.json)" ]; then
+            echo "No index changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add boards/index.json
+          git commit -m "chore: update boards/index.json [skip ci]"
+          git push
