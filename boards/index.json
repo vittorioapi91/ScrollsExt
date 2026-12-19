@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-19T15:12:45.325Z",
+  "boards": [
+    {
+      "handle": "gdp",
+      "name": "GDP",
+      "boardFile": "boards/gdp/gdp.json",
+      "iconId": "ghost-dizzy-sky",
+      "description": "It's a debug board.",
+      "updatedAt": "2026-11-21T23:47:25.399Z"
+    },
+    {
+      "handle": "gdp-us-debug",
+      "name": "GDP US debug",
+      "boardFile": "boards/gdp-us-debug/gdp-us-debug.json",
+      "iconId": "ghost-shocked-mint",
+      "description": "It's a debug board.",
+      "updatedAt": "2026-11-21T15:15:41.297Z"
+    },
+    {
+      "handle": "gdp_us_debug",
+      "name": "gdp_us_debug",
+      "boardFile": "boards/gdp_us_debug/gdp_us_debug.json",
+      "iconId": "ghost-dizzy-sky",
+      "description": "It's a debug board.",
+      "updatedAt": "2026-11-21T13:41:57.157Z"
+    },
+    {
+      "handle": "gdp-into",
+      "name": "gdp-into",
+      "boardFile": "boards/gdp-into/gdp-into.json",
+      "iconId": "ghost-wink-violet",
+      "description": "It's a debug board.",
+      "updatedAt": "2026-11-20T04:20:46.331Z"
+    },
+    {
+      "handle": "prova",
+      "name": "prova",
+      "boardFile": "boards/prova/prova.json",
+      "iconId": "ghost-smug-gold",
+      "description": "It's a debug board.",
+      "updatedAt": "2026-11-20T04:00:52.984Z"
+    },
+    {
+      "handle": "untitled",
+      "name": "Untitled",
+      "boardFile": "boards/untitled/untitled.json",
+      "iconId": "ghost-dizzy-coral",
+      "description": "It's a debug board.",
+      "updatedAt": "2026-11-21T15:30:53.057Z"
+    }
+  ]
+}
