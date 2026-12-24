@@ -2,6 +2,8 @@
 
 Owner board library for [Scrolls](https://github.com/vittorioapi91/Scrolls).
 
+Living architecture, decisions, and validation notes are in [`docs/index.md`](docs/index.md).
+
 ## Layout (required)
 
 Every board is a **folder**, never a single nested JSON file:
